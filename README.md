@@ -117,3 +117,11 @@ Al intentar instalar `contact-form-7`, WP-CLI devolvió un error indicando que l
 ![Error de incompatibilidad de PHP 8.2](images/error_incompatibilidad_PHP8.2.png)
 
 * **Solución:** Se sustituyó `contact-form-7` por **`wp-super-cache`** (totalmente compatible con PHP 8.2 y adecuado para optimizar rendimiento en LEMP) y se hicieron idempotentes las instalaciones de temas y plugins comprobando previamente si ya estaban instalados.
+
+
+
+## 8. Demostración en vídeo (Screencast)
+
+En el siguiente vídeo se muestra la verificación completa de la máquina virtual, la pila LEMP, HTTPS/HTTP2, los roles de WordPress, el refuerzo de seguridad y la subida de archivos superiores a 2 MB:
+
+* [Ver screencast de la práctica](https://drive.google.com/file/d/1Tuypsmn8SIBT6t6WpKqvvjaKjQAwW1hQ/view?usp=sharing)
