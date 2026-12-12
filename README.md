@@ -212,45 +212,22 @@ Al intentar instalar `contact-form-7`, WP-CLI devolvió un error indicando que l
 **Solución:** sustituí `contact-form-7` por `wp-super-cache`, compatible con PHP 8.2, y añadí comprobaciones previas en el script para que no falle si un tema o plugin ya está instalado al relanzar el aprovisionamiento.
 
 
-## 6. Auditoría con WPScan y hardening
+## 6. Vídeo de demostración
 
-He pasado WPScan dos veces con el mismo comando (`wpscan --url https://localhost --disable-tls-checks --ignore-main-redirect --enumerate u,p,t`): una recién desplegado WordPress y otra después de aplicar `provision/hardening.sh`.
-
-| Punto revisado | Antes | Qué se aplicó en `hardening.sh` | Después |
-| :--- | :--- | :--- | :--- |
-| `xmlrpc.php` | Accesible | `deny all` en Nginx + filtro `xmlrpc_enabled` en mu-plugin | Bloqueado |
-| `readme.html` y ficheros extra | Accesible en `/readme.html` | Borrado de `readme.html`, `license.txt` y `wp-config-sample.php` + bloqueo en Nginx | Eliminados y bloqueados (403) |
-| Versión de WordPress | Visible (`7.2` en el RSS) | Quitados `wp_generator`, `the_generator` y `?ver=` en scripts/CSS | No detectada |
-| Enumeración de usuarios | `jramirez_gestor` salía en `/wp-json/wp/v2/users` | Bloqueo del endpoint de usuarios en la REST API para anónimos y redirección de `?author=N` | Sin usuarios expuestos |
-| Temas sin usar | Salían los temas por defecto inactivos | Borrado de temas inactivos con WP-CLI | Solo queda GeneratePress |
-| Cabeceras y versión de Nginx | `Server` mostraba la versión exacta | `server_tokens off;` + `X-Frame-Options`, `X-Content-Type-Options` y `Referrer-Policy` | Versión oculta y cabeceras activas |
-| Editor de archivos y login | Editor activo y sin límite de intentos | `DISALLOW_FILE_EDIT=true`, permisos `640` en `wp-config.php` y Limit Login Attempts Reloaded | Editor deshabilitado y login limitado |
-
-Antes del refuerzo:
-
-![Auditoría WPScan antes del refuerzo](images/wpscan-antes.png)
-
-Después del refuerzo:
-
-![Auditoría WPScan después del refuerzo](images/wpscan-despues.png)
+- [Ver screencast de la práctica en Google Drive](https://drive.google.com/file/d/1Tuypsmn8SIBT6t6WpKqvvjaKjQAwW1hQ/view?usp=sharing)
 
 
-## 7. Problemas encontrados
 
-### Error al descargar el idioma español (`es_ES`)
-Al principio puse `wp core download --locale=es_ES`, pero fallaba con `Error: The requested locale (es_ES) was not found`.
+## 7. Bibliografía y uso de IA
 
-![Error al descargar paquete de idioma](images/error_paquete_idioma.png)
+### Documentación consultada
+- Documentación oficial de Vagrant: https://developer.hashicorp.com/vagrant/docs
+- Documentación oficial de Nginx (HTTPS, HTTP/2 y directivas de seguridad): https://nginx.org/en/docs/
+- Manual de comandos de WP-CLI: https://developer.wordpress.org/cli/commands/
+- Guía oficial de refuerzo de seguridad en WordPress: https://developer.wordpress.org/advanced-administration/security/hardening/
+- Repositorio y documentación de WPScan: https://github.com/wpscanteam/wpscan
 
-Lo solucioné descargando WordPress en inglés (`wp core download`) y, una vez instalado, bajando y activando el idioma aparte con `wp language core install es_ES --activate` y `wp site switch-language es_ES`.
-
-### Incompatibilidad de `contact-form-7` con PHP 8.2
-Al intentar instalar `contact-form-7`, WP-CLI dio error porque la versión actual pide PHP 8.3 como mínimo y Debian 12 trae PHP 8.2 por defecto.
-
-![Error de incompatibilidad de PHP 8.2](images/error_incompatibilidad_PHP8.2.png)
-
-Lo cambié por `wp-super-cache`, que sí es compatible con PHP 8.2, y añadí comprobaciones en el script para que no falle si un tema o plugin ya está instalado al relanzar el aprovisionamiento.
-
-## 8. Vídeo de demostración
-
-- [Ver screencast en Google Drive](https://drive.google.com/file/d/1Tuypsmn8SIBT6t6WpKqvvjaKjQAwW1hQ/view?usp=sharing)
+### Uso de herramientas de inteligencia artificial
+- **Herramienta:** Google Gemini.
+- **Uso realizado:** apoyo en la redacción y depuración de los scripts de aprovisionamiento (`lemp.sh`, `wordpress.sh`, `https.sh` y `hardening.sh`), resolución de los errores encontrados durante el despliegue (descarga del idioma `es_ES`, incompatibilidad con PHP 8.2 y redirecciones con puertos mapeados) y revisión de la estructura y redacción de este `README.md`.
+- **Fecha:** 12 de diciembre de 2026.
