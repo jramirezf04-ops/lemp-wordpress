@@ -102,3 +102,18 @@ Se realizaron dos auditorías idénticas con **WPScan** (`wpscan --url https://l
 
 
 ## 7. Problemas encontrados y cómo se resolvieron
+
+
+### 1. Error al descargar el paquete localizado de WordPress (`es_ES`)
+Durante el primer aprovisionamiento, el comando `wp core download --locale=es_ES` falló devolviendo `Error: The requested locale (es_ES) was not found`.
+
+![Error al descargar paquete de idioma](images/error_paquete_idioma.png)
+
+* **Solución:** Se modificó `provision/wordpress.sh` para descargar el núcleo estándar (`wp core download`) y, una vez instalado WordPress, descargar y activar el paquete de idioma español mediante `wp language core install es_ES --activate` y `wp site switch-language es_ES`.
+
+### 2. Incompatibilidad del plugin `contact-form-7` con PHP 8.2
+Al intentar instalar `contact-form-7`, WP-CLI devolvió un error indicando que la última versión del plugin requiere **PHP 8.3** como mínimo, mientras que Debian 12 incluye **PHP 8.2** en sus repositorios oficiales.
+
+![Error de incompatibilidad de PHP 8.2](images/error_incompatibilidad_PHP8.2.png)
+
+* **Solución:** Se sustituyó `contact-form-7` por **`wp-super-cache`** (totalmente compatible con PHP 8.2 y adecuado para optimizar rendimiento en LEMP) y se hicieron idempotentes las instalaciones de temas y plugins comprobando previamente si ya estaban instalados.
