@@ -4,7 +4,26 @@ Práctica de Implantación de Aplicaciones Web (2º ASIR) - Javier Ramírez.
 
 Despliegue automatizado de WordPress sobre una pila LEMP (Linux, Nginx, MariaDB y PHP-FPM) en Debian 12 usando Vagrant, con configuración HTTPS/HTTP2 y refuerzo de seguridad auditado con WPScan.
 
+## Índice
+
+1. [Introducción e infraestructura](#1-introducción-e-infraestructura)
+2. [Estructura del repositorio y puesta en marcha](#2-estructura-del-repositorio-y-puesta-en-marcha)
+3. [Explicación paso a paso de la configuración y los scripts](#3-explicación-paso-a-paso-de-la-configuración-y-los-scripts)
+   - [3.1. Vagrantfile y variables de entorno](#31-vagrantfile-y-variables-de-entorno)
+   - [3.2. Pila LEMP (`provision/lemp.sh`)](#32-pila-lemp-provisionlempsh)
+   - [3.3. WordPress con WP-CLI (`provision/wordpress.sh`)](#33-wordpress-con-wp-cli-provisionwordpresssh)
+   - [3.4. HTTPS y HTTP/2 (`provision/https.sh`)](#34-https-y-http2-provisionhttpssh)
+   - [3.5. Refuerzo de seguridad (`provision/hardening.sh`)](#35-refuerzo-de-seguridad-provisionhardeningsh)
+4. [Informe de auditoría con WPScan](#4-informe-de-auditoría-con-wpscan)
+5. [Problemas encontrados y soluciones](#5-problemas-encontrados-y-soluciones)
+6. [Vídeo de demostración](#6-vídeo-de-demostración)
+7. [Bibliografía y uso de IA](#7-bibliografía-y-uso-de-ia)
+
 ## 1. Arquitectura y características principales
+
+El objetivo de esta práctica es automatizar por completo el despliegue de WordPress sobre una pila LEMP (Linux, Nginx, MariaDB y PHP-FPM) utilizando Vagrant y VirtualBox, de forma que la aplicación quede operativa ejecutando únicamente `vagrant up`, sin pasos manuales. Además, se configura el acceso seguro mediante HTTPS con HTTP/2, se aplican medidas de refuerzo y se audita el resultado con WPScan.
+
+La infraestructura utilizada es la siguiente:
 
 * **Sistema operativo:** Debian 12 (`debian/bookworm64`), hostname `lempJavier`.
 * **Servidor web:** Nginx con soporte HTTPS (TLS 1.2 / TLS 1.3), HTTP/2 y redirección automática de HTTP a HTTPS.
