@@ -39,49 +39,44 @@ lemp-wordpress/
 
 ## 3. Puesta en marcha
 
-### Requisitos previos
-* [VirtualBox](https://www.virtualbox.org/)
-* [Vagrant](https://www.vagrantup.com/)
+Requisitos: tener instalados [VirtualBox](https://www.virtualbox.org/) y [Vagrant](https://www.vagrantup.com/).
 
-### Despliegue
-1. Clonar el repositorio y entrar en el directorio del proyecto:
+1. Clonar el repositorio:
    ```bash
    git clone [https://github.com/jramirezf04-ops/lemp-wordpress.git](https://github.com/jramirezf04-ops/lemp-wordpress.git)
    cd lemp-wordpress
    ```
-2. *(Opcional)* Copiar `.env.example` a `.env` y personalizar las credenciales y datos del sitio:
+2. (Opcional) Copiar `.env.example` a `.env` si se quieren cambiar las contraseñas o los datos del sitio:
    ```bash
    cp .env.example .env
    ```
-   *(Si no existe `.env`, los scripts utilizan `.env.example` automáticamente para garantizar un despliegue reproducible).*
-3. Levantar y aprovisionar la máquina virtual:
+   Si no se crea `.env`, los scripts tiran directamente de `.env.example`.
+3. Levantar la máquina:
    ```bash
    vagrant up
    ```
-4. Abrir en el navegador `http://localhost:8080` (redirigirá automáticamente a `https://localhost:8443`) y aceptar la advertencia del certificado autofirmado.
+4. Entrar en `http://localhost:8080` (redirige a `https://localhost:8443`) y aceptar el aviso del certificado autofirmado.
 
 
-## 4. Verificación de la pila LEMP y WordPress
+## 4. Comprobación de la pila LEMP y WordPress
 
-En la verificación por terminal se comprueba que **MariaDB** escucha únicamente en `127.0.0.1:3306`, que los cuatro usuarios requeridos (`jramirez_gestor` como administrador, `aitor_edicion` como editor, `rafa_redactor` como autor y `lucia_colab` como colaborador) se han creado correctamente y que los plugins y el *must-use plugin* de refuerzo están activos:
+Comprobación desde la VM de que MariaDB solo escucha en `127.0.0.1:3306`, junto con la lista de usuarios (`jramirez_gestor`, `aitor_edicion`, `rafa_redactor` y `lucia_colab`), plugins activos y el must-use plugin de hardening:
 
 ![Verificación de puertos, usuarios y plugins](images/verificacion-lemp-wp.png)
 
-Portada del sitio **Cuaderno Digital de Javier Ramirez** funcionando sobre `https://localhost:8443` con el tema **GeneratePress**, la página y las entradas generadas automáticamente:
+Portada del sitio funcionando en `https://localhost:8443` con GeneratePress:
 
 ![Portada de WordPress](images/wordpress-portada.png)
 
+## 5. HTTPS, certificado SAN y HTTP/2
 
-## 5. Configuración HTTPS, certificado SAN y HTTP/2
-
-El script `provision/https.sh` genera un certificado autofirmado RSA de 2048 bits con extensión **Subject Alternative Name (SAN)** válida para `DNS:localhost` e `IP:127.0.0.1`, fuerza HTTPS en WordPress (`FORCE_SSL_ADMIN`) y habilita **HTTP/2** en Nginx.
+Con `provision/https.sh` se genera un certificado autofirmado RSA de 2048 bits con SAN para `DNS:localhost` e `IP:127.0.0.1`, se fuerza SSL en el panel (`FORCE_SSL_ADMIN`) y se habilita HTTP/2 en Nginx.
 
 ![Detalles del certificado autofirmado con SAN](images/certificado_localhost.png)
 
-Comprobación del protocolo **HTTP/2 (`h2`)** desde las herramientas de desarrollador del navegador:
+Comprobación de HTTP/2 (`h2`) en las herramientas de desarrollador del navegador:
 
 ![Verificación de protocolo HTTP/2](images/http2.png)
-
 
 ## 6. Auditoría de seguridad con WPScan y refuerzo (`hardening.sh`)
 
