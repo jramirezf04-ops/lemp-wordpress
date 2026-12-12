@@ -2,7 +2,6 @@
 
 Práctica de Implantación de Aplicaciones Web (2º ASIR) - Javier Ramírez.
 
-Despliegue automatizado de WordPress sobre una pila LEMP (Linux, Nginx, MariaDB y PHP-FPM) en Debian 12 usando Vagrant, con configuración HTTPS/HTTP2 y refuerzo de seguridad auditado con WPScan.
 
 ## Índice
 
@@ -19,7 +18,7 @@ Despliegue automatizado de WordPress sobre una pila LEMP (Linux, Nginx, MariaDB 
 6. [Vídeo de demostración](#6-vídeo-de-demostración)
 7. [Bibliografía y uso de IA](#7-bibliografía-y-uso-de-ia)
 
-## 1. Arquitectura y características principales
+## 1. Introducción e infraestructura
 
 El objetivo de esta práctica es automatizar por completo el despliegue de WordPress sobre una pila LEMP (Linux, Nginx, MariaDB y PHP-FPM) utilizando Vagrant y VirtualBox, de forma que la aplicación quede operativa ejecutando únicamente `vagrant up`, sin pasos manuales. Además, se configura el acceso seguro mediante HTTPS con HTTP/2, se aplican medidas de refuerzo y se audita el resultado con WPScan.
 
@@ -31,11 +30,11 @@ La infraestructura utilizada es la siguiente:
 * **Base de datos:** MariaDB escuchando solo en local (`127.0.0.1:3306`), con su propia BD y usuario.
 * **WordPress:** Instalado con WP-CLI en español (`es_ES`), zona horaria `Europe/Madrid`, permalinks `/%postname%/`, tema GeneratePress y plugins WP Super Cache, Yoast SEO y Limit Login Attempts Reloaded.
 * **Puertos mapeados:**
-  * `http://localhost:8080` → puerto 80 de la VM (redirige a HTTPS).
-  * `https://localhost:8443` → puerto 443 de la VM.
+  * `http://localhost:8080` -> puerto 80 de la VM (redirige a HTTPS).
+  * `https://localhost:8443` -> puerto 443 de la VM.
 
 
-## 2. Estructura del repositorio
+## 2. Estructura del repositorio y puesta en marcha
 
 ```text
 lemp-wordpress/
@@ -62,7 +61,7 @@ Requisitos: tener instalados [VirtualBox](https://www.virtualbox.org/) y [Vagran
 
 1. Clonar el repositorio:
    ```bash
-   git clone [https://github.com/jramirezf04-ops/lemp-wordpress.git](https://github.com/jramirezf04-ops/lemp-wordpress.git)
+   git clone https://github.com/jramirezf04-ops/lemp-wordpress.git
    cd lemp-wordpress
    ```
 2. (Opcional) Copiar `.env.example` a `.env` si se quieren personalizar las contraseñas o los datos del sitio:
@@ -113,7 +112,7 @@ Las configuraciones principales que aplica son:
 
 Descarga WP-CLI en `/usr/local/bin/wp` y realiza la instalación completa en `/var/www/wordpress` de forma desatendida:
 
-- Descarga el núcleo de WordPress, genera `wp-config.php` con los datos del `.env` y ejecuta `wp core install` con el título personalizado (**Cuaderno Digital de Javier Ramirez**) y el administrador `jramirez_gestor` (evitando el nombre `admin`).
+- Descarga el núcleo de WordPress, genera `wp-config.php` con los datos del `.env` y ejecuta `wp core install` con el título personalizado (**Cuaderno Digital de Javier Ramírez**) y el administrador `jramirez_gestor` (evitando el nombre `admin`).
 - Instala y activa el idioma español (`es_ES`), ajusta la zona horaria a `Europe/Madrid` y establece los enlaces permanentes a `/%postname%/`.
 - Instala y activa el tema `generatepress` y los plugins `wp-super-cache`, `wordpress-seo` y `limit-login-attempts-reloaded`.
 - Crea los tres usuarios adicionales con sus roles (`aitor_edicion` como editor, `rafa_redactor` como autor y `lucia_colab` como colaborador), una página (*Sobre este proyecto*) y dos entradas.
