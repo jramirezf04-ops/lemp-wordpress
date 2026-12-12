@@ -1,32 +1,41 @@
 # lemp-wordpress
 
+Práctica de Implantación de Aplicaciones Web (2º ASIR) - Javier Ramírez.
+
+Despliegue automatizado de WordPress sobre una pila LEMP (Linux, Nginx, MariaDB y PHP-FPM) en Debian 12 usando Vagrant, con configuración HTTPS/HTTP2 y refuerzo de seguridad auditado con WPScan.
+
 ## 1. Arquitectura y características principales
 
-* **Sistema operativo:** Debian 12 (`debian/bookworm64`) — hostname `lempJavier`.
-* **Servidor web:** Nginx con soporte **HTTPS (TLS 1.2 / TLS 1.3)**, **HTTP/2** y redirección permanente `HTTP -> HTTPS`.
-* **Intérprete PHP:** PHP 8.2-FPM con límite de subida configurado a **64 MB** (tanto en PHP como en Nginx).
-* **Base de datos:** MariaDB escuchando exclusivamente en interfaz local (`127.0.0.1:3306`), con base de datos y usuario dedicados.
-* **CMS:** WordPress en español (`es_ES`), zona horaria `Europe/Madrid`, enlaces permanentes por nombre de entrada (`/%postname%/`), tema **GeneratePress** y plugins **WP Super Cache**, **Yoast SEO** y **Limit Login Attempts Reloaded**.
+* **Sistema operativo:** Debian 12 (`debian/bookworm64`), hostname `lempJavier`.
+* **Servidor web:** Nginx con soporte HTTPS (TLS 1.2 / TLS 1.3), HTTP/2 y redirección automática de HTTP a HTTPS.
+* **PHP:** PHP 8.2-FPM con límite de subida ampliado a 64 MB (tanto en PHP como en Nginx).
+* **Base de datos:** MariaDB escuchando solo en local (`127.0.0.1:3306`), con su propia BD y usuario.
+* **WordPress:** Instalado con WP-CLI en español (`es_ES`), zona horaria `Europe/Madrid`, permalinks `/%postname%/`, tema GeneratePress y plugins WP Super Cache, Yoast SEO y Limit Login Attempts Reloaded.
 * **Puertos mapeados:**
-  * `http://localhost:8080` → puerto `80` de la VM (redirige a HTTPS).
-  * `https://localhost:8443` → puerto `443` de la VM.
+  * `http://localhost:8080` → puerto 80 de la VM (redirige a HTTPS).
+  * `https://localhost:8443` → puerto 443 de la VM.
 
 
 ## 2. Estructura del repositorio
 
 ```text
 lemp-wordpress/
-├── Vagrantfile                 # Definición de la VM, red y scripts de aprovisionamiento
-├── .env.example                # Plantilla de variables de entorno (sin contraseñas reales)
-├── .gitignore                  # Exclusión de .env y archivos temporales de Vagrant
-├── README.md                   # Documentación del proyecto
-├── images/                     # Capturas de evidencia del despliegue y auditoría
+├── Vagrantfile
+├── .env.example
+├── .gitignore
+├── README.md
+├── images/
 └── provision/
-    ├── lemp.sh                 # Instalación y configuración de Nginx, PHP-FPM y MariaDB
-    ├── wordpress.sh            # Instalación desatendida de WordPress con WP-CLI
-    ├── https.sh                # Certificado autofirmado con SAN, HTTPS y HTTP/2
-    └── hardening.sh            # Refuerzo de seguridad en Nginx y WordPress
+    ├── lemp.sh
+    ├── wordpress.sh
+    ├── https.sh
+    └── hardening.sh
 ```
+
+- `lemp.sh`: instala y configura Nginx, PHP 8.2-FPM y MariaDB.
+- `wordpress.sh`: descarga e instala WordPress con WP-CLI, crea los usuarios, tema, plugins y contenido inicial.
+- `https.sh`: genera el certificado autofirmado con SAN, activa HTTPS y HTTP/2.
+- `hardening.sh`: aplica el refuerzo de seguridad en Nginx y WordPress.
 
 ## 3. Puesta en marcha
 
