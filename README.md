@@ -43,7 +43,7 @@ Requisitos: tener instalados [VirtualBox](https://www.virtualbox.org/) y [Vagran
 
 1. Clonar el repositorio:
    ```bash
-   git clone [https://github.com/jramirezf04-ops/lemp-wordpress.git](https://github.com/jramirezf04-ops/lemp-wordpress.git)
+   git clone https://github.com/jramirezf04-ops/lemp-wordpress.git
    cd lemp-wordpress
    ```
 2. (Opcional) Copiar `.env.example` a `.env` si se quieren cambiar las contraseñas o los datos del sitio:
