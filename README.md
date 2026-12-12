@@ -78,54 +78,45 @@ Comprobación de HTTP/2 (`h2`) en las herramientas de desarrollador del navegado
 
 ![Verificación de protocolo HTTP/2](images/http2.png)
 
-## 6. Auditoría de seguridad con WPScan y refuerzo (`hardening.sh`)
+## 6. Auditoría con WPScan y hardening
 
-Se realizaron dos auditorías idénticas con **WPScan** (`wpscan --url https://localhost --disable-tls-checks --ignore-main-redirect --enumerate u,p,t`): una tras el despliegue inicial y otra tras ejecutar `provision/hardening.sh`.
+He pasado WPScan dos veces con el mismo comando (`wpscan --url https://localhost --disable-tls-checks --ignore-main-redirect --enumerate u,p,t`): una recién desplegado WordPress y otra después de aplicar `provision/hardening.sh`.
 
-### Comparativa Antes vs. Después
-
-| Hallazgo / Aspecto auditado | Estado inicial (Antes) | Medida aplicada en `hardening.sh` | Estado final (Después) |
+| Punto revisado | Antes | Qué se aplicó en `hardening.sh` | Después |
 | :--- | :--- | :--- | :--- |
-| **Interfaz XML-RPC (`xmlrpc.php`)** | Habilitada y accesible (riesgo de fuerza bruta y pingbacks). | Bloqueo `deny all` en Nginx y filtro `xmlrpc_enabled` en *mu-plugin*. | Bloqueada (no detectada por WPScan). |
-| **Fichero `readme.html` y similares** | Accesible públicamente en `/readme.html`. | Eliminación de `readme.html`, `license.txt` y `wp-config-sample.php` + bloqueo en Nginx. | Eliminados y bloqueados. |
-| **Exposición de versión de WordPress** | Versión `7.2` detectada mediante *RSS Generator*. | Eliminación de `wp_generator`, filtro `the_generator` y parámetro `?ver=` en scripts/CSS. | Oculta (no identificada). |
-| **Enumeración de usuarios** | Usuario `jramirez_gestor` expuesto en `/wp-json/wp/v2/users`. | Restricción de endpoints de usuarios en la REST API para anónimos y redirección de `?author=N`. | Bloqueada (sin usuarios enumerados). |
-| **Temas por defecto sin uso** | Temas inactivos detectados (`twentytwentythree`, `twentytwentyfour`, etc.). | Eliminación automática de todos los temas inactivos con WP-CLI. | Solo permanece activo `GeneratePress`. |
-| **Versión de Nginx y cabeceras HTTP** | Cabecera `Server` mostraba la versión exacta de Nginx. | `server_tokens off;` y cabeceras `X-Frame-Options`, `X-Content-Type-Options` y `Referrer-Policy`. | Versión oculta y cabeceras activas. |
-| **Edición de archivos y fuerza bruta** | Editor de temas/plugins activo y sin límite de intentos de login. | `DISALLOW_FILE_EDIT=true`, permisos `640` en `wp-config.php` y plugin `limit-login-attempts-reloaded`. | Editor deshabilitado y login protegido. |
+| `xmlrpc.php` | Accesible | `deny all` en Nginx + filtro `xmlrpc_enabled` en mu-plugin | Bloqueado |
+| `readme.html` y ficheros extra | Accesible en `/readme.html` | Borrado de `readme.html`, `license.txt` y `wp-config-sample.php` + bloqueo en Nginx | Eliminados y bloqueados (403) |
+| Versión de WordPress | Visible (`7.2` en el RSS) | Quitados `wp_generator`, `the_generator` y `?ver=` en scripts/CSS | No detectada |
+| Enumeración de usuarios | `jramirez_gestor` salía en `/wp-json/wp/v2/users` | Bloqueo del endpoint de usuarios en la REST API para anónimos y redirección de `?author=N` | Sin usuarios expuestos |
+| Temas sin usar | Salían los temas por defecto inactivos | Borrado de temas inactivos con WP-CLI | Solo queda GeneratePress |
+| Cabeceras y versión de Nginx | `Server` mostraba la versión exacta | `server_tokens off;` + `X-Frame-Options`, `X-Content-Type-Options` y `Referrer-Policy` | Versión oculta y cabeceras activas |
+| Editor de archivos y login | Editor activo y sin límite de intentos | `DISALLOW_FILE_EDIT=true`, permisos `640` en `wp-config.php` y Limit Login Attempts Reloaded | Editor deshabilitado y login limitado |
 
-### Evidencias de WPScan
-
-**Antes del refuerzo:**
+Antes del refuerzo:
 
 ![Auditoría WPScan antes del refuerzo](images/wpscan-antes.png)
 
-**Después del refuerzo:**
+Después del refuerzo:
 
 ![Auditoría WPScan después del refuerzo](images/wpscan-despues.png)
 
 
-## 7. Problemas encontrados y cómo se resolvieron
+## 7. Problemas encontrados
 
-
-### 1. Error al descargar el paquete localizado de WordPress (`es_ES`)
-Durante el primer aprovisionamiento, el comando `wp core download --locale=es_ES` falló devolviendo `Error: The requested locale (es_ES) was not found`.
+### Error al descargar el idioma español (`es_ES`)
+Al principio puse `wp core download --locale=es_ES`, pero fallaba con `Error: The requested locale (es_ES) was not found`.
 
 ![Error al descargar paquete de idioma](images/error_paquete_idioma.png)
 
-* **Solución:** Se modificó `provision/wordpress.sh` para descargar el núcleo estándar (`wp core download`) y, una vez instalado WordPress, descargar y activar el paquete de idioma español mediante `wp language core install es_ES --activate` y `wp site switch-language es_ES`.
+Lo solucioné descargando WordPress en inglés (`wp core download`) y, una vez instalado, bajando y activando el idioma aparte con `wp language core install es_ES --activate` y `wp site switch-language es_ES`.
 
-### 2. Incompatibilidad del plugin `contact-form-7` con PHP 8.2
-Al intentar instalar `contact-form-7`, WP-CLI devolvió un error indicando que la última versión del plugin requiere **PHP 8.3** como mínimo, mientras que Debian 12 incluye **PHP 8.2** en sus repositorios oficiales.
+### Incompatibilidad de `contact-form-7` con PHP 8.2
+Al intentar instalar `contact-form-7`, WP-CLI dio error porque la versión actual pide PHP 8.3 como mínimo y Debian 12 trae PHP 8.2 por defecto.
 
 ![Error de incompatibilidad de PHP 8.2](images/error_incompatibilidad_PHP8.2.png)
 
-* **Solución:** Se sustituyó `contact-form-7` por **`wp-super-cache`** (totalmente compatible con PHP 8.2 y adecuado para optimizar rendimiento en LEMP) y se hicieron idempotentes las instalaciones de temas y plugins comprobando previamente si ya estaban instalados.
+Lo cambié por `wp-super-cache`, que sí es compatible con PHP 8.2, y añadí comprobaciones en el script para que no falle si un tema o plugin ya está instalado al relanzar el aprovisionamiento.
 
+## 8. Vídeo de demostración
 
-
-## 8. Demostración en vídeo (Screencast)
-
-En el siguiente vídeo se muestra la verificación completa de la máquina virtual, la pila LEMP, HTTPS/HTTP2, los roles de WordPress, el refuerzo de seguridad y la subida de archivos superiores a 2 MB:
-
-* [Ver screencast de la práctica](https://drive.google.com/file/d/1Tuypsmn8SIBT6t6WpKqvvjaKjQAwW1hQ/view?usp=sharing)
+- [Ver screencast en Google Drive](https://drive.google.com/file/d/1Tuypsmn8SIBT6t6WpKqvvjaKjQAwW1hQ/view?usp=sharing)
