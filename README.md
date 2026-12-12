@@ -63,3 +63,42 @@ Portada del sitio **Cuaderno Digital de Javier Ramirez** funcionando sobre `http
 ![Portada de WordPress](images/wordpress-portada.png)
 
 
+## 5. Configuración HTTPS, certificado SAN y HTTP/2
+
+El script `provision/https.sh` genera un certificado autofirmado RSA de 2048 bits con extensión **Subject Alternative Name (SAN)** válida para `DNS:localhost` e `IP:127.0.0.1`, fuerza HTTPS en WordPress (`FORCE_SSL_ADMIN`) y habilita **HTTP/2** en Nginx.
+
+![Detalles del certificado autofirmado con SAN](images/certificado_localhost.png)
+
+Comprobación del protocolo **HTTP/2 (`h2`)** desde las herramientas de desarrollador del navegador:
+
+![Verificación de protocolo HTTP/2](images/http2.png)
+
+
+## 6. Auditoría de seguridad con WPScan y refuerzo (`hardening.sh`)
+
+Se realizaron dos auditorías idénticas con **WPScan** (`wpscan --url https://localhost --disable-tls-checks --ignore-main-redirect --enumerate u,p,t`): una tras el despliegue inicial y otra tras ejecutar `provision/hardening.sh`.
+
+### Comparativa Antes vs. Después
+
+| Hallazgo / Aspecto auditado | Estado inicial (Antes) | Medida aplicada en `hardening.sh` | Estado final (Después) |
+| :--- | :--- | :--- | :--- |
+| **Interfaz XML-RPC (`xmlrpc.php`)** | Habilitada y accesible (riesgo de fuerza bruta y pingbacks). | Bloqueo `deny all` en Nginx y filtro `xmlrpc_enabled` en *mu-plugin*. | Bloqueada (no detectada por WPScan). |
+| **Fichero `readme.html` y similares** | Accesible públicamente en `/readme.html`. | Eliminación de `readme.html`, `license.txt` y `wp-config-sample.php` + bloqueo en Nginx. | Eliminados y bloqueados. |
+| **Exposición de versión de WordPress** | Versión `7.2` detectada mediante *RSS Generator*. | Eliminación de `wp_generator`, filtro `the_generator` y parámetro `?ver=` en scripts/CSS. | Oculta (no identificada). |
+| **Enumeración de usuarios** | Usuario `jramirez_gestor` expuesto en `/wp-json/wp/v2/users`. | Restricción de endpoints de usuarios en la REST API para anónimos y redirección de `?author=N`. | Bloqueada (sin usuarios enumerados). |
+| **Temas por defecto sin uso** | Temas inactivos detectados (`twentytwentythree`, `twentytwentyfour`, etc.). | Eliminación automática de todos los temas inactivos con WP-CLI. | Solo permanece activo `GeneratePress`. |
+| **Versión de Nginx y cabeceras HTTP** | Cabecera `Server` mostraba la versión exacta de Nginx. | `server_tokens off;` y cabeceras `X-Frame-Options`, `X-Content-Type-Options` y `Referrer-Policy`. | Versión oculta y cabeceras activas. |
+| **Edición de archivos y fuerza bruta** | Editor de temas/plugins activo y sin límite de intentos de login. | `DISALLOW_FILE_EDIT=true`, permisos `640` en `wp-config.php` y plugin `limit-login-attempts-reloaded`. | Editor deshabilitado y login protegido. |
+
+### Evidencias de WPScan
+
+**Antes del refuerzo:**
+
+![Auditoría WPScan antes del refuerzo](images/wpscan-antes.png)
+
+**Después del refuerzo:**
+
+![Auditoría WPScan después del refuerzo](images/wpscan-despues.png)
+
+
+## 7. Problemas encontrados y cómo se resolvieron
